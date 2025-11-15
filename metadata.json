@@ -1,0 +1,5 @@
+{
+  "name": "Trading Journal",
+  "description": "A web-based trading journal application to track and analyze trades, similar to a spreadsheet. Users can log trade details, calculate profit/loss, and view summary statistics to manage risk and improve performance.",
+  "requestFramePermissions": []
+}
