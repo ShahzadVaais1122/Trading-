@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { GoogleGenAI, Modality } from '@google/genai';
+import { Modality } from '@google/genai';
+import { getGeminiClient, isGeminiConfigured } from '../gemini';
+
 
 // Helper function to convert a file blob to a base64 string
 const fileToBase64 = (file: File): Promise<string> => {
@@ -35,6 +37,10 @@ const ChartPatternFinder: React.FC = () => {
             setError('Please upload an image first.');
             return;
         }
+        if (!isGeminiConfigured) {
+            setError('AI features are disabled. The Gemini API key is not configured in this environment.');
+            return;
+        }
 
         setLoading(true);
         setError('');
@@ -42,7 +48,10 @@ const ChartPatternFinder: React.FC = () => {
         setAnnotatedImageUrl(null);
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+            const ai = getGeminiClient();
+            if (!ai) {
+                throw new Error('Could not initialize Gemini AI client.');
+            }
             const base64Data = await fileToBase64(selectedFile);
             
             const imagePart = {
@@ -138,7 +147,7 @@ The final output must be ONLY the annotated image. Make the drawings clean, clea
 
 
         } catch (err: any) {
-            setError('Analysis failed. The model may not be able to process this image or the request failed. Please check your API key and try again.');
+            setError(`Analysis failed. Please ensure your API key is correct and has access. Error: ${err.message}`);
             console.error(err);
         } finally {
             setLoading(false);
@@ -153,11 +162,11 @@ The final output must be ONLY the annotated image. Make the drawings clean, clea
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Upload and Preview */}
                 <div className="space-y-4">
-                    <label htmlFor="chart-upload" className="w-full cursor-pointer bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg inline-flex items-center justify-center transition-colors">
+                    <label htmlFor="chart-upload-pattern" className="w-full cursor-pointer bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg inline-flex items-center justify-center transition-colors">
                         <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                         <span>{selectedFile ? 'Change Screenshot' : 'Upload Screenshot'}</span>
                     </label>
-                    <input id="chart-upload" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleFileChange} />
+                    <input id="chart-upload-pattern" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleFileChange} />
                     
                     {previewUrl && (
                         <div className="bg-gray-900 p-2 rounded-lg">
@@ -167,11 +176,16 @@ The final output must be ONLY the annotated image. Make the drawings clean, clea
 
                     <button 
                         onClick={handleAnalyze} 
-                        disabled={!selectedFile || loading} 
+                        disabled={!selectedFile || loading || !isGeminiConfigured} 
                         className="w-full px-6 py-3 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-purple-500 disabled:bg-gray-500 disabled:cursor-not-allowed font-semibold"
                     >
                         {loading ? 'Analyzing...' : 'Find Pattern'}
                     </button>
+                    {!isGeminiConfigured && (
+                       <div className="p-3 bg-yellow-900/20 border border-yellow-500 rounded-lg text-yellow-200 text-sm">
+                           <strong>AI Features Disabled:</strong> The Gemini API key is not configured in this environment. Analysis is not available.
+                       </div>
+                   )}
                 </div>
 
                 {/* Analysis Result */}

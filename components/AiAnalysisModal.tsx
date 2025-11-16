@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Trade } from '../types';
-import { GoogleGenAI } from '@google/genai';
+import { getGeminiClient, isGeminiConfigured } from '../gemini';
 
 interface AiAnalysisModalProps {
   isOpen: boolean;
@@ -18,15 +18,20 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({ isOpen, onClose, trad
       setError('No trades to analyze.');
       return;
     }
+    if (!isGeminiConfigured) {
+      setError('AI features are disabled. The Gemini API key is not configured in this environment.');
+      return;
+    }
 
     setLoading(true);
     setError('');
     setAnalysis('');
 
     try {
-      // The Gemini API key is automatically provided by the execution environment
-      // through process.env.API_KEY.
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = getGeminiClient();
+      if (!ai) {
+        throw new Error('Could not initialize Gemini AI client.');
+      }
 
       const tradesSummary = trades.map(t => 
         `Date: ${t.date}, Pair: ${t.pair}, Type: ${t.tradeType}, Result: ${t.result}, P/L: ${t.profit.toFixed(2)}, R/R: ${t.riskReward.toFixed(2)}, Method: ${t.method || 'N/A'}`
@@ -51,7 +56,7 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({ isOpen, onClose, trad
       setAnalysis(response.text);
 
     } catch (err: any) {
-      setError('Failed to get analysis. Please check your API key and try again.');
+      setError(`Failed to get analysis. Please ensure your API key is correct and has access. Error: ${err.message}`);
       console.error(err);
     } finally {
       setLoading(false);
@@ -79,17 +84,24 @@ const AiAnalysisModal: React.FC<AiAnalysisModalProps> = ({ isOpen, onClose, trad
             )}
         </div>
         
-        {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
+        {error && <p className="text-red-500 text-sm mt-4 text-center">{error}</p>}
         
-        <div className="mt-6 flex justify-end gap-4">
-           <button 
-            onClick={handleGetAnalysis} 
-            disabled={loading}
-            className="px-6 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:bg-gray-500 disabled:cursor-wait"
+        <div className="mt-6 flex flex-col items-end gap-4">
+          {!isGeminiConfigured && (
+            <div className="w-full p-3 bg-yellow-900/20 border border-yellow-500 rounded-lg text-yellow-200 text-sm text-center">
+              <strong>AI Features Disabled:</strong> The Gemini API key is not configured in this environment.
+            </div>
+          )}
+          <div className="flex justify-end gap-4">
+            <button 
+              onClick={handleGetAnalysis} 
+              disabled={loading || !isGeminiConfigured}
+              className="px-6 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:bg-gray-500 disabled:cursor-not-allowed"
             >
-            {loading ? 'Analyzing...' : 'Get Analysis'}
-          </button>
-          <button onClick={onClose} className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700">Close</button>
+              {loading ? 'Analyzing...' : 'Get Analysis'}
+            </button>
+            <button onClick={onClose} className="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700">Close</button>
+          </div>
         </div>
       </div>
     </div>

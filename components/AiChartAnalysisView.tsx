@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { GoogleGenAI, Modality } from '@google/genai';
+import { Modality } from '@google/genai';
+import { getGeminiClient, isGeminiConfigured } from '../gemini';
 
 // Helper function to convert a file blob to a base64 string
 const fileToBase64 = (file: File): Promise<string> => {
@@ -35,6 +36,10 @@ const AiChartAnalysisView: React.FC = () => {
             setError('Please upload an image first.');
             return;
         }
+        if (!isGeminiConfigured) {
+            setError('AI features are disabled. The Gemini API key is not configured in this environment.');
+            return;
+        }
 
         setLoading(true);
         setError('');
@@ -42,7 +47,10 @@ const AiChartAnalysisView: React.FC = () => {
         setAnnotatedImageUrl(null);
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+            const ai = getGeminiClient();
+            if (!ai) {
+                throw new Error('Could not initialize Gemini AI client.');
+            }
             const base64Data = await fileToBase64(selectedFile);
             
             const imagePart = {
@@ -162,7 +170,7 @@ const AiChartAnalysisView: React.FC = () => {
 
 
         } catch (err: any) {
-            setError('Analysis failed. The model may not be able to process this image or the request failed. Please check your API key and try again.');
+            setError(`Analysis failed. Please ensure your API key is correct and has access. Error: ${err.message}`);
             console.error(err);
         } finally {
             setLoading(false);
@@ -191,11 +199,17 @@ const AiChartAnalysisView: React.FC = () => {
 
                     <button 
                         onClick={handleAnalyze} 
-                        disabled={!selectedFile || loading} 
+                        disabled={!selectedFile || loading || !isGeminiConfigured} 
                         className="w-full px-6 py-3 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-purple-500 disabled:bg-gray-500 disabled:cursor-not-allowed font-semibold"
                     >
                         {loading ? 'Analyzing...' : 'Analyze Chart'}
                     </button>
+
+                    {!isGeminiConfigured && (
+                       <div className="p-3 bg-yellow-900/20 border border-yellow-500 rounded-lg text-yellow-200 text-sm">
+                           <strong>AI Features Disabled:</strong> The Gemini API key is not configured in this environment. Analysis is not available.
+                       </div>
+                   )}
                 </div>
 
                 {/* Analysis Result */}
