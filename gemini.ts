@@ -1,15 +1,16 @@
 import { GoogleGenAI } from '@google/genai';
 
 // This file centralizes the logic for accessing the Gemini API.
-// The API key is now hardcoded for simplicity and portability.
 
+// The API key is hardcoded here. In a production application, it is strongly
+// recommended to load keys from a secure source, such as environment variables.
 const API_KEY = "AIzaSyBJikq2FI9Evqly802hWpmw-kWiwmRXVBY";
 
 /**
  * A boolean flag indicating whether the Gemini API key has been configured.
  * The AI features in the UI will be enabled or disabled based on this value.
  */
-export const isGeminiConfigured = !!API_KEY && !API_KEY.includes("YOUR") && API_KEY.length > 10;
+export const isGeminiConfigured = !!API_KEY;
 
 
 /**
@@ -19,8 +20,9 @@ export const isGeminiConfigured = !!API_KEY && !API_KEY.includes("YOUR") && API_
  */
 export const getGeminiClient = (): GoogleGenAI | null => {
     if (!isGeminiConfigured) {
-        console.error("Gemini API key is not configured. Please set the API_KEY environment variable for the AI features to work.");
+        console.error("Gemini API key is not configured. The application's AI features will not work until this is resolved.");
         return null;
     }
+    // The API key is used to initialize the client.
     return new GoogleGenAI({ apiKey: API_KEY as string });
 };
