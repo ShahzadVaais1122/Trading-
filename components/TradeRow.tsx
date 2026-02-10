@@ -4,7 +4,7 @@ import { useTradesStore } from '../store';
 import EditableCell from './EditableCell';
 
 interface TradeRowProps {
-  trade: Trade;
+  trade;
 }
 
 const TradeRow: React.FC<TradeRowProps> = ({ trade }) => {
@@ -19,10 +19,9 @@ const TradeRow: React.FC<TradeRowProps> = ({ trade }) => {
   return (
     <tr className="hover:bg-gray-800">
       <EditableCell value={trade.date} onSave={(v) => handleUpdate('date', v)} type="date" />
-      <EditableCell value={trade.day} onSave={(v) => handleUpdate('day', v)} type="text" />
       <EditableCell value={trade.pair} onSave={(v) => handleUpdate('pair', v)} type="text" />
-      <EditableCell value={trade.session} onSave={(v) => handleUpdate('session', v)} type="text" />
       <EditableCell value={trade.tradeType} onSave={(v) => handleUpdate('tradeType', v)} type="text" />
+      <EditableCell value={trade.lotSize ?? 0.01} onSave={(v) => handleUpdate('lotSize', parseFloat(v))} type="number" />
       <EditableCell value={trade.entry} onSave={(v) => handleUpdate('entry', parseFloat(v))} type="number" />
       <EditableCell value={trade.exit} onSave={(v) => handleUpdate('exit', parseFloat(v))} type="number" />
       <EditableCell value={trade.stopLoss} onSave={(v) => handleUpdate('stopLoss', parseFloat(v))} type="number" />

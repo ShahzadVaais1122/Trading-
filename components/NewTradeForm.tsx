@@ -17,6 +17,7 @@ const NewTradeForm: React.FC = () => {
     exit: 0,
     stopLoss: 0,
     takeProfit: 0,
+    lotSize: 0.01, // Default lot size
     result: Result.Win,
     profit: 0,
     method: '',
@@ -27,14 +28,19 @@ const NewTradeForm: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setTrade(prev => ({ ...prev, [name]: (['entry', 'exit', 'stopLoss', 'takeProfit', 'profit'].includes(name)) ? parseFloat(value || '0') : value }));
+    setTrade(prev => ({ 
+      ...prev, 
+      [name]: (['entry', 'exit', 'stopLoss', 'takeProfit', 'profit', 'lotSize'].includes(name)) 
+        ? parseFloat(value || '0') 
+        : value 
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     await addTrade(trade as Omit<Trade, 'id' | 'riskReward' | 'user_id'>);
-    setTrade(getInitialState()); // Reset to default initial state
+    setTrade(getInitialState());
     setIsSubmitting(false);
   };
   
@@ -92,12 +98,16 @@ const NewTradeForm: React.FC = () => {
                 <input type="number" name="exit" id="exit" value={trade.exit} onChange={handleChange} step="any" required className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500" />
             </div>
             <div>
+                <label htmlFor="lotSize" className="block text-sm font-medium text-gray-300">Lot Size</label>
+                <input type="number" name="lotSize" id="lotSize" value={trade.lotSize} onChange={handleChange} step="0.01" required className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500" />
+            </div>
+            <div>
                 <label htmlFor="result" className="block text-sm font-medium text-gray-300">Result</label>
                 <select name="result" id="result" value={trade.result} onChange={handleChange} className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500">
                     {RESULT_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                 </select>
             </div>
-            <div className="sm:col-span-2">
+             <div>
                 <label htmlFor="profit" className="block text-sm font-medium text-gray-300">P/L ($)</label>
                 <input type="number" name="profit" id="profit" value={trade.profit} onChange={handleChange} step="any" required className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-green-500 focus:border-green-500" />
             </div>

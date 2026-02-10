@@ -10,10 +10,9 @@ interface TradeTableProps {
 
 const headers: { label: string; key: keyof Trade | null; sortable: boolean }[] = [
     { label: 'Date', key: 'date', sortable: true },
-    { label: 'Day', key: 'day', sortable: true },
     { label: 'Pair', key: 'pair', sortable: true },
-    { label: 'Session', key: 'session', sortable: true },
     { label: 'Type', key: 'tradeType', sortable: true },
+    { label: 'Lot', key: 'lotSize', sortable: true }, // Added Lot header
     { label: 'Entry', key: 'entry', sortable: true },
     { label: 'Exit', key: 'exit', sortable: true },
     { label: 'SL', key: 'stopLoss', sortable: true },

@@ -8,19 +8,6 @@ import { isSupabaseConfigured } from './supabase';
 const AppContent: React.FC = () => {
   const { user, loading } = useAuth();
 
-  if (!isSupabaseConfigured) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="p-8 bg-yellow-900/20 border border-yellow-500 rounded-lg text-yellow-200 max-w-lg text-center">
-          <h2 className="text-xl font-bold mb-2">Supabase Not Configured</h2>
-          <p>
-            Please open the <strong>supabase.ts</strong> file and add your project URL and anon key to connect to your database.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -29,7 +16,16 @@ const AppContent: React.FC = () => {
     );
   }
 
-  return user ? <Dashboard /> : <Auth />;
+  return (
+    <>
+      {!isSupabaseConfigured && (
+        <div className="bg-yellow-600/20 border-b border-yellow-500/50 text-yellow-200 text-xs py-1 px-4 text-center">
+          <strong>Demo Mode:</strong> Supabase is not configured. Data is being saved to your browser's local storage.
+        </div>
+      )}
+      {user ? <Dashboard /> : <Auth />}
+    </>
+  );
 };
 
 const App: React.FC = () => {

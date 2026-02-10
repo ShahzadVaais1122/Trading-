@@ -38,8 +38,8 @@ export enum Result {
 
 export interface Trade {
   id: string;
-  user_id?: string; // Added for Supabase integration
-  date: string; // YYYY-MM-DD format
+  user_id?: string;
+  date: string;
   day: Day;
   pair: Pair;
   session: Session;
@@ -48,6 +48,7 @@ export interface Trade {
   exit: number;
   stopLoss: number;
   takeProfit: number;
+  lotSize: number; // Added lotSize
   result: Result;
   profit: number;
   riskReward: number;
